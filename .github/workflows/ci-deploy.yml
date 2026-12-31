@@ -1,0 +1,70 @@
+name: ci-deploy
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-deploy-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Build dacpac
+        run: dotnet build src/PayCore.Database/PayCore.Database.sqlproj -c Release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paycore-dacpac
+          path: src/PayCore.Database/bin/Release/*.dacpac
+          if-no-files-found: error
+
+      - name: Generate throwaway SA password
+        run: |
+          PW="Ci1!$(openssl rand -hex 16)"
+          echo "::add-mask::$PW"
+          echo "MSSQL_SA_PASSWORD=$PW" >> "$GITHUB_ENV"
+
+      - name: Start SQL Server
+        run: docker compose up -d --wait --wait-timeout 300
+
+      - name: Install SqlPackage
+        run: dotnet tool install -g microsoft.sqlpackage --version 170.4.83.3
+
+      - name: Deploy (twice, to prove re-publishing is safe)
+        run: |
+          for i in 1 2; do
+            "$HOME/.dotnet/tools/sqlpackage" /Action:Publish \
+              /SourceFile:src/PayCore.Database/bin/Release/PayCore.Database.dacpac \
+              /TargetConnectionString:"Server=localhost,1433;Database=PayCoreLedger;User ID=sa;Password=$MSSQL_SA_PASSWORD;TrustServerCertificate=True" \
+              /p:BlockOnPossibleDataLoss=true
+          done
+
+      - name: Verify RCSI
+        run: scripts/sql.sh -d PayCoreLedger -Q "IF (SELECT is_read_committed_snapshot_on FROM sys.databases WHERE name=DB_NAME())<>1 THROW 59998,'RCSI is off',1;"
+
+      - name: Test suite
+        run: scripts/sql.sh -d PayCoreLedger -i /work/tests/run_all_tests.sql
+
+      - name: Concurrency test
+        run: tests/concurrency_test.sh
+
+      - name: Smoke test
+        run: scripts/sql.sh -d PayCoreLedger -i /work/scripts/smoke_test.sql
+
+      - name: Container logs on failure
+        if: failure()
+        run: docker compose logs --tail=200 sqlserver
+
+      - name: Tear down
+        if: always()
+        run: docker compose down -v
