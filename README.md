@@ -57,3 +57,7 @@ See [docs/rollout-checklist.md](docs/rollout-checklist.md). Performance notes: [
 - KYC limits are sample values, counted per UTC day. A failed withdrawal still uses up limit for that day.
 - A failed attempt (for example insufficient funds) does not consume its idempotency key.
 - No partial refunds, FX, fees, or gateway calls.
+
+## Results
+<img width="1438" height="745" alt="image" src="https://github.com/user-attachments/assets/5103b077-2f58-4fc0-93c8-3e38301d31a9" />
+
