@@ -31,7 +31,7 @@ cp .env.example .env            # set MSSQL_SA_PASSWORD: 8+ chars with mixed cla
 set -a; source .env; set +a
 docker compose up -d --wait
 dotnet build src/PayCore.Database -c Release
-dotnet tool install -g microsoft.sqlpackage --version 170.4.83.3
+dotnet tool install -g microsoft.sqlpackage 
 sqlpackage /Action:Publish \
   /SourceFile:src/PayCore.Database/bin/Release/PayCore.Database.dacpac \
   /TargetConnectionString:"Server=localhost,1433;Database=PayCoreLedger;User ID=sa;Password=$MSSQL_SA_PASSWORD;TrustServerCertificate=True" \
