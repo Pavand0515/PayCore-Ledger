@@ -49,6 +49,9 @@ jobs:
               /p:BlockOnPossibleDataLoss=true
           done
 
+      - name: Make scripts executable
+        run: chmod +x scripts/sql.sh tests/concurrency_test.sh
+
       - name: Verify RCSI
         run: scripts/sql.sh -d PayCoreLedger -Q "IF (SELECT is_read_committed_snapshot_on FROM sys.databases WHERE name=DB_NAME())<>1 THROW 59998,'RCSI is off',1;"
 
