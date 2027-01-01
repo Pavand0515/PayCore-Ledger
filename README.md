@@ -52,7 +52,7 @@ See [docs/rollout-checklist.md](docs/rollout-checklist.md). Performance notes: [
 - **No wallet-ownership check in the database.** Anyone holding `role_payment_api` can debit any wallet. The API must authenticate the user and authorise the source wallet.
 - The same role can `SETTLE` payment requests. Split gateway callbacks into their own service and role.
 - Dynamic Data Masking is display masking, not encryption; it can be probed with `WHERE` clauses. Tokenise or use Always Encrypted for government IDs.
-- `db_owner` and `sysadmin` can disable triggers or temporal versioning. For tamper evidence add SQL Server Audit, or evaluate SQL Server 2022 ledger tables.
+- `db_owner` and `sysadmin` can disable triggers or temporal versioning. For tamper evidence add SQL Server Audit, or evaluate SQL Server 2019 ledger tables.
 - KYC limits are sample values, counted per UTC day. A failed withdrawal still uses up limit for that day.
 - A failed attempt (for example insufficient funds) does not consume its idempotency key.
 - No partial refunds, FX, fees, or gateway calls.
