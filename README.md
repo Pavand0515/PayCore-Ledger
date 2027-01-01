@@ -28,10 +28,11 @@ Needs Docker (x86-64, or emulation), .NET SDK 8 or later, and Bash (Git Bash or 
 
 ```bash
 cp .env.example .env            # set MSSQL_SA_PASSWORD: 8+ chars with mixed classes
+
 set -a; source .env; set +a
 docker compose up -d --wait
 dotnet build src/PayCore.Database -c Release
-dotnet tool install -g microsoft.sqlpackage 
+dotnet tool install -g microsoft.sqlpackage --version 170.6.60
 sqlpackage /Action:Publish \
   /SourceFile:src/PayCore.Database/bin/Release/PayCore.Database.dacpac \
   /TargetConnectionString:"Server=localhost,1433;Database=PayCoreLedger;User ID=sa;Password=$MSSQL_SA_PASSWORD;TrustServerCertificate=True" \
