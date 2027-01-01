@@ -9,7 +9,7 @@
     <DSP Condition="'$(DSP)' == ''">Microsoft.Data.Tools.Schema.Sql.Sql150DatabaseSchemaProvider</DSP>
     <ModelCollation>1033, CI</ModelCollation>
     <DefaultCollation>SQL_Latin1_General_CP1_CI_AS</DefaultCollation>
-    <IsReadCommittedSnapshotOn>True</IsReadCommittedSnapshotOn>
+    <ReadCommittedSnapshotOn>True</ReadCommittedSnapshotOn>
     <AnsiNulls>True</AnsiNulls>
     <QuotedIdentifier>True</QuotedIdentifier>
   </PropertyGroup>
